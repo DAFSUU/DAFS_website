@@ -1,0 +1,515 @@
+---
+title: "Week 4: Geographic data and mapping"
+author: "Sietze Norder"
+---
+
+# Introduction
+
+## Overview
+
+In this tutorial we will cover the following topics:
+
+- Data models (vector/raster)
+- Coordinate Reference Systems (CRS)
+- Reading/writing geographic data
+- Data cleaning
+- Mapping and cartography
+
+## Before we start: setting up our working directory
+
+Start a new project 'geospatial': File --\> New Project. Choose either an existing or a new directory. Create a new Quarto Document for the current session: File --\> New File --\> Quarto Document. Extract the data.zip file within your project folder Create an output folder within your project folder
+
+## Keyboard shortcuts
+
+insert code block: ctrl alt i insert assignment sign (\<-): alt - insert pipe (%\>% ): ctrl shift m select lines: shift ↑↓ run line(s): ctrl enter run chunk: ctrl shift enter
+
+## Optional readings
+
+- [2 Geographic data in R](https://r.geocompx.org/spatial-class)
+- [8.5 File formats](https://r.geocompx.org/read-write#file-formats)
+- [8.6 Data input](https://r.geocompx.org/read-write#data-input)
+- [8.7 Data output](https://r.geocompx.org/read-write#data-output)
+- [7 Reprojecting geographic data](https://r.geocompx.org/reproj-geo-data)
+- [3 tmap in a nutshell](https://r-tmap.github.io/tmap-book/nutshell.html)
+- [5 Layers](https://r-tmap.github.io/tmap-book/layers.html)
+- [RStudio IDE - Quarto](https://quarto.org/docs/tools/rstudio.html)
+
+We are in the middle of an update to tmap V4. In case you are interested, an overview of the differences between V3 and V4 can be found here:
+
+- [Introducing tmap 4](https://r-tmap.github.io/tmap/articles/01_tmap_intro_v4.html)
+
+## Initialization
+
+Load the following packages (and install if necessary): sf, tmap, terra, dplyr.
+
+```{r}
+#| echo: false
+# echo: false prevens code from appearing, results do appear
+library(tmap)
+library(sf)
+library(terra)
+library(dplyr)
+library(ggplot2)
+```
+
+Read the following vector files from the data folder into your R session:
+
+- worldcities.gpkg
+
+- worldcities_x.gpkg
+
+- Utrecht boundaries.gpkg
+
+- Utrecht districts_div.gpkg
+
+- Utrecht districts_socec.gpkg ('wijken')
+
+- Utrecht neighborhoods.gpkg ('buurten')
+
+- Utrecht trees.gpkg
+
+- Utrecht species.gpkg
+
+- Utrecht egel.gpkg
+
+```{r}
+#| include: false
+# include: false prevents code and results from appearing in the finished file. code is chunk is run and outputs are stored in environment.
+cities <- st_read("data/worldcities.gpkg")
+cities_x <- st_read("data/worldcities_x.gpkg")
+cities_df <- read.csv("data/worldcities_df.csv")
+
+
+boundaries <- read_sf("data/Utrecht boundaries.gpkg")
+districts_div <- read_sf("data/Utrecht districts_div.gpkg") # division of districts into neighborhoods and sub-neighborhoods
+trees <- read_sf("data/Utrecht trees.gpkg")
+species <- read_sf("data/Utrecht species.gpkg")
+
+districts_socec <- st_read("data/Utrecht districts_socec.gpkg") # districts with socio-economic data
+neighborhoods <- st_read("data/Utrecht neighborhoods.gpkg")
+egel <- st_read("data/Utrecht egel.gpkg")
+trees <- read_sf("data/Utrecht trees.gpkg")
+```
+
+Read the following raster file from the data folder into your R session:
+
+- elev_x.tif
+- Utrecht elevation.tif
+
+```{r}
+elev_x <- rast("data/elev_x.tif")
+elev <- rast("data/Utrecht elevation.tif")
+```
+
+Read the following .csv file from the data folder into your R session: worldcities_df.csv
+
+```{r}
+#| include: false
+cities_df <- read.csv("data/worldcities_df.csv")
+```
+
+# Basic mapping
+
+## Visualize polygons (districts and Utrecht Science Park)
+
+Select all neighborhoods ("NAAM_BUURT") within Utrecht Science Park using base R and [filter() from the dplyr package](https://dplyr.tidyverse.org/reference/filter.html).
+
+```{r}
+districts_usp <- districts_div[districts_div$NAAM_BUURT == "Utrecht Science Park", ]
+districts_usp <- districts_div %>% filter(NAAM_BUURT == "Utrecht Science Park")
+```
+
+Combine these neighborhoods into a single feature
+
+```{r}
+usp <- st_union(districts_usp)
+```
+
+Create two maps of Utrecht city boundaries overlaid with USP using tmap and ggplot2
+
+```{r}
+tm_shape(boundaries) +
+  tm_polygons() +
+  tm_shape(usp) +
+  tm_polygons(fill = "red") +
+  tm_graticules() +
+  tm_layout(
+    main.title = "tmap"
+  )
+
+ggplot() +
+  geom_sf(data = boundaries) +
+  geom_sf(data = usp, fill = "red") +
+  labs(title = "ggplot2") +
+  theme_minimal() 
+```
+
+## Visualize points and polygons (trees in Utrecht)
+
+Here you will use the following functions to explore the trees dataset: unique(), colnames(), and View() Which columns does the dataset contain?
+
+```{r}
+#| eval: false
+colnames(trees)
+```
+
+Which tree species are contained in the dataset? Note that some colnames have a space, this is not ideal. Place the colname within `backticks` to access it.
+
+```{r}
+#| eval: false
+unique(trees$`Nederlandse naam`)
+```
+
+How many tree species does the dataset contain?
+
+```{r}
+length(unique(trees$`Nederlandse naam`))
+```
+
+Select one tree species from the trees layer (e.g. Zomereik / Quercus robur) either using base R or dplyr
+
+```{r}
+eik <- trees[trees$`Nederlandse naam`=="Zomereik",]
+eik <- trees %>% filter(`Nederlandse naam` == "Zomereik")
+```
+
+Plot Utrecht boundaries and overlay it with the selected tree species using tmap and ggplot2
+
+```{r}
+# tmap
+tm_shape(boundaries) +
+  tm_polygons() +
+  tm_shape(eik) +
+  tm_dots(fill = "darkgreen") +
+  tm_graticules() +
+  tm_layout(main.title = "tmap")
+  
+# ggplot2
+ggplot() +
+  geom_sf(data = boundaries) +
+  geom_sf(data = eik, color = "darkgreen") + # use color instead of fill for point layers
+  labs(title = "ggplot2") +
+  theme_minimal()
+
+
+```
+
+## Visualize rasters (elevation)
+
+Here you will map the elevation of Utrecht and overlay it with one species from the species layer.
+
+Select the occurrences of European Hedgehog from species (soort_ned == "Egel") Assign the selection to a new object: egel. Plot the occurrences
+
+```{r}
+egel <- species[species$soort_ned == "Egel",]
+egel <- species %>% filter(soort_ned == "Egel")
+```
+
+Plot the elevation raster overlaid with egel using tmap and ggplot2
+
+```{r}
+tm_shape(elev)+
+  tm_raster()+
+  tm_shape(egel)+
+  tm_polygons()
+
+# Plotting a raster in ggplot2 requires conversion to a data.frame
+elevdf <- terra::as.data.frame(elev, xy = TRUE)
+colnames(elevdf)[3] <- "elevation" 
+
+ggplot() +
+  geom_raster(data = elevdf, aes(x = x, y = y, fill = elevation)) +
+  geom_sf(data = egel)
+
+```
+
+# Projecting and reprojecting raster and vector data
+
+Compare the Coordinate Reference System (CRS) of cities and cities_x
+
+```{r}
+#| include: false
+st_crs(cities) == st_crs(cities_x) 
+
+```
+
+The coordinate reference systems do not match. You can check [epsg.io](https://epsg.io/) for an overview of Coordinate Reference Systems worldwide.
+
+Both tmap and ggplot2 are able to handle coordinate reference systems on the fly. Both packages automatically reproject layers to the CRS of the first layer.
+
+```{r}
+tm_shape(cities)+
+  tm_dots(fill = "blue")+
+  tm_shape(cities_x)+
+  tm_dots(fill = "red")
+
+ggplot() +
+  geom_sf(data = cities, color = "blue") +
+  geom_sf(data = cities_x, color = "red") 
+```
+
+Now have a look at cities_df and let's try to plot it on top of cities.
+
+```{r}
+#| eval: false
+#| output: false
+head(cities_df)
+
+tm_shape(cities)+
+  tm_dots(fill = "blue")+
+  tm_shape(cities_df)+
+  tm_dots(fill = "red")
+
+ggplot() +
+  geom_sf(data = cities, color = "blue") +
+  geom_sf(data = cities_df, color = "red") 
+
+```
+
+While the data.frame contains a latitude and longitude column, it is not a spatial object. Let's convert and plot it!
+
+```{r}
+cities_proj <- st_as_sf(cities_df, 
+         coords = c("longitude", "latitude"),
+         crs = 4326)
+
+tm_shape(cities_proj) +
+  tm_dots()
+```
+
+Although 'it works' when plotting layers with different CRS, doing geospatial analyses with layers which have different projections is asking for trouble. Therefore, it is important to ensure all layers use an appropriate and identical CRS. There are different commands for reprojecting vector and raster data.
+
+```{r}
+cities_proj <- st_transform(cities_x, crs(cities))
+st_write(cities_proj, "output/cities_proj.gpkg", append = F)
+
+elev <- project(elev_x, "EPSG:28992") # or: elev <- project(elev_x, crs(boundaries))
+writeRaster(elev, "output/elev.tif", overwrite = T)
+```
+
+# Creating maps using tmap
+
+## Combining raster and vector data (elevation, districts and hedgehog occurrences)
+
+Add the Hedgehog layer to districts_socec. Add a legend entry for the hedgehog occurrences. Note that automated legends only work for visual variables that are data variables, therefore you should create the legend manually using tm_add_legend().
+
+```{r}
+# tmap V4
+tm_shape(districts_socec) + 
+  tm_polygons() +
+  tm_shape(egel) +
+  tm_dots(fill = "red", size = 0.2) +
+  tm_add_legend(fill = "red", labels = "Hedgehog occurrences", type = "dots", position = tm_pos_in("right", "bottom"), text.size = 0.5)
+
+# # tmap V3
+# tm_shape(districts_socec) +
+#   tm_polygons() +
+#   tm_shape(egel) +
+#   tm_dots(col = "red", size = 0.2, title = "Hedgehog occurrences") +
+#   tm_add_legend(type = "symbol", labels = "Hedgehog occurrences", col = "red", shape = 16) +
+#   tm_layout(legend.position = c("right", "bottom"))
+
+```
+
+It seems the dataset is confined to Utrecht city boundaries. Subset districts_socec within Utrecht city ('gemeentenaam'). Plot the districts layer using the tmap package and save it as a tmap object.
+
+```{r}
+udistricts <- districts_socec[districts_socec$gemeentenaam == "Utrecht", ]
+
+umap_egel <- tm_shape(udistricts) + 
+  tm_polygons() +
+  tm_shape(egel) +
+  tm_dots(fill = "red", size = 0.2) +
+  tm_add_legend(fill = "red", labels = "Hedgehog occurrences", type = "dots", position = tm_pos_in("right", "bottom"), text.size = 0.5)
+umap_egel
+
+```
+
+Plot the elevation layer with the districts and save it as a new tmap object.
+
+```{r}
+# tmap V4
+umap_elev <- tm_shape(udistricts) +
+  tm_polygons() +
+  tm_shape(elev) +
+  tm_raster(col_alpha = 0.7, col.legend = tm_legend(title = "elevation (m)", position = tm_pos_in("right", "bottom"), text.size = 0.5)) 
+umap_elev
+
+# # tmap V3
+# umap_elev <- 
+#   tm_shape(udistricts)+
+#   tm_polygons() +
+#   tm_shape(elev) + 
+#  tm_raster(alpha = 0.7, title = "elevation (m)") +
+#   tm_layout(legend.position = c("right", "bottom"))
+# umap_elev
+
+```
+
+Combine both maps (the elevation map and the hedgehog map) into a single plot (i.e. side by side)
+
+```{r}
+tmap_arrange(umap_elev, umap_egel)
+```
+
+## Creating appealing static maps and saving them (age of trees)
+
+Find the maximum age of trees in the dataset using max(). Age column = "Leeftijd" The max() function only works on a data frame (therefore use st_drop_geometry()
+
+```{r}
+max(st_drop_geometry(trees[!is.na(trees$Leeftijd),"Leeftijd"]))
+```
+
+Filter trees younger than 250 years using base R.You can use either square brackets \[\] or subset. Why does the number of selected features differ?
+
+```{r}
+#| include: false
+nrow(trees[trees$Leeftijd < 250,])
+nrow(subset(trees, trees$Leeftijd < 250))
+sum(is.na(trees$Leeftijd)) # NA are threated differently
+
+```
+
+Filter trees older than 100 years using [filter() from the dplyr package](https://dplyr.tidyverse.org/reference/filter.html) and assign it to a new object.
+
+```{r}
+oldtrees <- trees %>% filter(Leeftijd > 100)
+
+```
+
+Create a static map showing the location of the oldest trees in Utrecht, colored by age ("Leeftijd"). Change the layout, colors, title, etc. until you’re satisfied with the map. Add a scale bar and North arrow. Assign the map to an object and plot it.
+
+```{r}
+# tmap V4
+tmap_mode("plot")
+oldtreesmap <- tm_shape(udistricts) +
+  tm_polygons(col_alpha = 0.1) +
+  tm_shape(oldtrees) +
+  tm_dots(col = "Leeftijd",
+          title = "Tree age (years)",
+          style = "fixed",
+          palette = "brewer.reds",
+          breaks = c(100,125, 150, 175, 200, 225, 250),
+          size = 0.25,
+          alpha = 0.6) +
+  tm_scalebar(position = tm_pos_in(pos.h = "right", pos.v = "bottom"), breaks = c(0,2,4), text.size = 1 ) +
+  tm_compass(position = tm_pos_in(pos.h = "right", pos.v = "top"), type = "4star")
+oldtreesmap
+
+# # tmap V3
+# tmap_mode("plot") 
+# oldtreesmap <- tm_shape(udistricts) + 
+#   tm_polygons(col = "darkgrey") +
+#   tm_shape(oldtrees) + 
+#   tm_dots(col = "Leeftijd", 
+#           title = "Tree age (years)", 
+#           style = "fixed", 
+#           palette = "Reds",
+#           breaks = c(100,125, 150, 175, 200, 225, 250),
+#           size = 0.25,
+#           alpha = 0.8) +
+#   tm_scale_bar(position = c("right", "bottom"), breaks = c(0,2,4), text.size = 1 ) +
+#   tm_compass(position = c("right", "top"), type = "4star")
+# oldtreesmap
+
+
+
+```
+
+Save the map as .png using tmap_save()
+
+```{r}
+#| output: false
+tmap_save(oldtreesmap, "output/oldtreesmap.png")
+```
+
+## Creating static and interactive maps (population density)
+
+Explore the neighborhoods dataset with View().
+
+```{r}
+#| eval: false
+View(neighborhoods)
+```
+
+In the neighborhoods dataset, the value -99999999 is used to indicate missing values. Replace the missing values in the population density column ("bevolkingsdichtheid_inwoners_per_km2") with NA. This can be done using dplyr or base R.
+
+```{r}
+#| output: false
+neighborhoods <- neighborhoods %>%
+  mutate(popdens = na_if(bevolkingsdichtheid_inwoners_per_km2, -99999999))
+
+neighborhoods$popdens <- neighborhoods$bevolkingsdichtheid_inwoners_per_km2
+neg <- st_drop_geometry(neighborhoods[,"popdens"]) == -99999999 
+neighborhoods[neg,"popdens"] <- NA
+```
+
+Create a static map showing population density "bevolkingsdichtheid_inwoners_per_km2" per neighborhood.
+
+Type ?tm_polygons to see the layout options. Use an intuitive color palette and change the legend title. To see available color palettes in tmap V4, type cols4all::c4a_gui() to see available palettes. In tmap V3, type tmaptools::palette_explorer(). In
+
+```{r}
+# # tmap V4
+tmap_mode("plot")
+tm_shape(neighborhoods) +
+  tm_title(text = "Population density per neighborhood") +
+  tm_polygons(fill = "popdens",
+              fill.scale = tm_scale_intervals(values = "brewer.reds"),
+              fill.legend = tm_legend(title = "Population density (persons/km\u00B2)")  # Use unicode character for superscript '2'. 
+              )
+
+# # tmap V3
+# tmap_mode("plot")
+# tm_shape(neighborhoods) +
+#   tm_polygons(col = "popdens",
+#               style = "pretty",
+#               palette = "Reds",
+#               n = 7,
+#               title = "Population density (persons/km2)") +
+#   tm_layout(
+#   main.title = "Population Density per Neighbourhood",
+#   legend.outside = TRUE,
+#   legend.outside.position = "right"
+#   )
+
+
+```
+
+Now, using the same data, create an interactive map showing the population density per neighborhood ("bevolkingsdichtheid_inwoners_per_km2"). When hovering over a neighborhood, the name of the neighborhood ("buurtnaam") should be shown. Which neighborhood has the highest population density?
+
+```{r}
+# tmap V4
+tmap_mode("view")
+popdensmap <- tm_shape(neighborhoods) +
+  tm_polygons(fill = "popdens",
+          id = "buurtnaam",
+          fill.scale = tm_scale_intervals(values = "brewer.reds"),
+          fill.legend = tm_legend(title = "Population density (persons/km\u00B2)"),
+          fill_alpha = 0.7)
+popdensmap
+# # tmap v3
+# tmap_mode("view")
+# tm_shape(neighborhoods) +
+#   tm_polygons(col = "popdens",
+#               style = "pretty",
+#               palette = "Reds",
+#               n = 7,
+#               title = "Population density (persons/km2)",
+#               id = "buurtnaam") +
+#   tm_layout(
+#   main.title = "Population Density per Neighbourhood",
+#   legend.outside = TRUE,
+#   legend.outside.position = "right"
+#   )
+
+
+```
+
+Save the map as .html using tmap_save()
+
+```{r}
+#| output: false
+tmap_save(popdensmap, "output/popdensmap.html")
+```
+
+

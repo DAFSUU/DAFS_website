@@ -41,6 +41,9 @@ website:
           contents:
             - DAFS_prog_week_3_R.qmd
             - DAFS_prog_week_3_R_solutions.qmd
+        - section: "Week 4"
+          contents:
+            - DAFS_datascience_week_4_geodata_mapping.qmd
 
     - id: dafs-esm
       title: "DAFS - ESM Track"

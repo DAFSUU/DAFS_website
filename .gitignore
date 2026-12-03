@@ -48,3 +48,14 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Data and output folder
+data/
+output/
+
+# Additional
+/.quarto/
+/_site/
+.DS_Store
+
+**/*.quarto_ipynb
