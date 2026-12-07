@@ -37,8 +37,28 @@ nav#quarto-sidebar li.sidebar-item-section:has(a[href*="DAFS_install_R.html"]) {
 nav#quarto-sidebar li.sidebar-item-section:has(a[href*="DAFS_prog_week"], a[href*="DAFS_training_app.html"], a[href*="DAFS_exam_type_questions"]) {
   --sb-accent: #e17055; /* Programming Basics (Weeks 1-3) */
 }
-nav#quarto-sidebar li.sidebar-item-section:has(a[href*="DAFS_TopicModel_R.html"], a[href*="DAFS_Bertopic"], a[href*="Bertopic_metrics.html"], a[href*="DAFS_DST_"], a[href*="DAFS_LexisUniImport.html"]) {
+/* Text Mining & NLP (purple).
+   Matches any page whose file name contains "_NLP" (any case), plus the
+   current NLP pages listed by name. To color a new NLP page, either put
+   "_NLP" in its file name (e.g. DAFS_Week5_NLP_sentiment.qmd) or add
+   a[href*="part_of_its_name" i] to this list.
+   Don't match on a generic word like "topic": the Showcase section has
+   "startup_topics" and would turn purple too. */
+nav#quarto-sidebar li.sidebar-item-section:has(
+    a[href*="_NLP" i],
+    a[href*="week4_topic_tutorial" i],
+    a[href*="sweep_metrics_explainer" i],
+    a[href*="DAFS_TopicModel_R.html"], a[href*="DAFS_Bertopic"], a[href*="Bertopic_metrics.html"],
+    a[href*="DAFS_DST_"], a[href*="DAFS_LexisUniImport.html"]) {
   --sb-accent: #6c5ce7; /* Text Mining & NLP */
+}
+
+/* Geospatial analysis (green).
+   Matches any page whose file name contains "_Geo" (any case), such as
+   DAFS_Week4_Geospatial1_geodata_mapping.qmd. New Geo pages are colored
+   automatically if their file name contains "_Geo". */
+nav#quarto-sidebar li.sidebar-item-section:has(a[href*="_Geo" i]) {
+  --sb-accent: #1e8449; /* Geospatial */
 }
 
 nav#quarto-sidebar .sidebar-item {

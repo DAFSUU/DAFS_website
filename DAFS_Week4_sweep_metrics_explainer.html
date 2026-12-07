@@ -200,7 +200,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4 - NLP</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -313,7 +313,7 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 4</span></a>
+ <span class="menu-text">Week 4 - NLP</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
@@ -336,12 +336,29 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
- <span class="menu-text">Showcase</span></a>
+ <span class="menu-text">Week 4 - Geo</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
       <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Week4_Geospatial1_geodata_mapping.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Geographic data and mapping</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Showcase</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./DAFS_Showcase_ep_speeches_showcase.html" class="sidebar-item-text sidebar-link">
@@ -401,7 +418,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4 - NLP</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">How to Read the Sweep Measures</h1>
 <p class="subtitle lead">Silhouette, cohesion, separation, vocabulary overlap, size entropy and noise: the maths, and what they mean in plain words</p>
@@ -433,7 +450,7 @@ window.Quarto = {
 </header>
 
 
-<p><a class="back-link" href="topic_tutorial.html">← Back to the topic modelling tutorial</a></p>
+<p><a class="back-link" href="DAFS_week4_topic_tutorial.html">← Back to the topic modelling tutorial</a></p>
 <p><code>sweep_topics()</code> fits one topic model for every combination of settings and scores each model on six measures. <code>visualize_sweep()</code> shows them as a heatmap. This page explains, for each measure, <strong>what question it answers, how it is calculated, and how to read it</strong>. Each section ends with a plain-language summary in a box like this:</p>
 <div class="plain">
 <p><strong>In plain words:</strong> a summary you could give to someone who has never seen a formula.</p>
@@ -957,7 +974,7 @@ J(s, t) = \frac{|W_s \cap W_t|}{|W_s \cup W_t|}
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/DAFSUU\.github\.io\/DAFS_website\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
