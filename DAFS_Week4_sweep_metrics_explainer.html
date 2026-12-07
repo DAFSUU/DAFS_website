@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="J.P.G. van der Pol — Utrecht University, Faculty of Geosciences">
+<meta name="dcterms.date" content="2026-12-07">
+
+<title>How to Read the Sweep Measures – DAFS Programming</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f0e08024c6cc30ff108db8a93ad46bcf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+body { max-width: 960px; margin: auto; }
+.back-link {
+  display: inline-block;
+  background: #0f3460; color: white;
+  padding: 0.35rem 0.9rem; border-radius: 6px;
+  font-size: 0.85rem; text-decoration: none; margin-bottom: 1.5rem;
+}
+.back-link:hover { background: #e94560; color: white; }
+h1.title { color: #0f3460; }
+.plain {
+  background: #f3f6fa; border-left: 4px solid #0f3460;
+  padding: 0.7rem 1rem; margin: 1rem 0; border-radius: 4px;
+}
+</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles2.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="././imgs/logo5.png" alt="" class="navbar-logo light-content">
+    <img src="././imgs/logo5.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">DAFS Programming</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./dafs-dst.html" aria-current="page"> 
+<span class="menu-text">Data Science Track (R)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./dafs-esm.html"> 
+<span class="menu-text">ESM Track (Python)</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dafs-dst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Start here</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Getting set up</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install_R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Install R &amp; RStudio</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_student_guide_R_install_teaching_app.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Install the R Teaching App</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Week 1</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_1_R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1: The programming basics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_1_R_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutions R week 1</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Week 2</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_2_R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2: If, loading data &amp; data operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_2_R_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutions R week 2</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Week 3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_3_R.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3: Loops and exercises</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_prog_week_3_R_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutions R week 3</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Week 4</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_week4_topic_tutorial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Topic Modelling with Rhobots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Week4_sweep_metrics_explainer.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">How to Read the Sweep Measures</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Showcase</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Showcase_ep_speeches_showcase.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">European Parliament speeches</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Showcase_green_innovation_policy_case.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Green innovation policy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Showcase_green_transition_case.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Framing the green transition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./DAFS_Showcase_startup_topics_case.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Start-ups: topics and funding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course_page/critical_materials_text_mining.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Critical raw materials in patents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#before-the-formulas-where-are-the-measures-computed" id="toc-before-the-formulas-where-are-the-measures-computed" class="nav-link active" data-scroll-target="#before-the-formulas-where-are-the-measures-computed">Before the formulas: where are the measures computed?</a></li>
+  <li><a href="#silhouette" id="toc-silhouette" class="nav-link" data-scroll-target="#silhouette">Silhouette</a></li>
+  <li><a href="#cohesion" id="toc-cohesion" class="nav-link" data-scroll-target="#cohesion">Cohesion</a></li>
+  <li><a href="#separation" id="toc-separation" class="nav-link" data-scroll-target="#separation">Separation</a></li>
+  <li><a href="#vocabulary-overlap" id="toc-vocabulary-overlap" class="nav-link" data-scroll-target="#vocabulary-overlap">Vocabulary overlap</a></li>
+  <li><a href="#size-entropy" id="toc-size-entropy" class="nav-link" data-scroll-target="#size-entropy">Size entropy</a></li>
+  <li><a href="#noise" id="toc-noise" class="nav-link" data-scroll-target="#noise">Noise %</a></li>
+  <li><a href="#how-the-heatmap-colours-work" id="toc-how-the-heatmap-colours-work" class="nav-link" data-scroll-target="#how-the-heatmap-colours-work">How the heatmap colours work</a></li>
+  <li><a href="#interpretation-guide" id="toc-interpretation-guide" class="nav-link" data-scroll-target="#interpretation-guide">Interpretation guide</a></li>
+  <li><a href="#using-the-measures-yourself" id="toc-using-the-measures-yourself" class="nav-link" data-scroll-target="#using-the-measures-yourself">Using the measures yourself</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./DAFS_week4_topic_tutorial.html">Week 4</a></li><li class="breadcrumb-item"><a href="./DAFS_Week4_sweep_metrics_explainer.html">How to Read the Sweep Measures</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">How to Read the Sweep Measures</h1>
+<p class="subtitle lead">Silhouette, cohesion, separation, vocabulary overlap, size entropy and noise: the maths, and what they mean in plain words</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>J.P.G. van der Pol — Utrecht University, Faculty of Geosciences </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 7, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a class="back-link" href="topic_tutorial.html">← Back to the topic modelling tutorial</a></p>
+<p><code>sweep_topics()</code> fits one topic model for every combination of settings and scores each model on six measures. <code>visualize_sweep()</code> shows them as a heatmap. This page explains, for each measure, <strong>what question it answers, how it is calculated, and how to read it</strong>. Each section ends with a plain-language summary in a box like this:</p>
+<div class="plain">
+<p><strong>In plain words:</strong> a summary you could give to someone who has never seen a formula.</p>
+</div>
+<p>As a running example we use the sweep from the tutorial: 3,328 abstracts, <code>n_neighbors</code> 10, 15 and 30, <code>min_pts</code> 15, 25 and 40.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><code>n_neighbors</code></th>
+<th style="text-align: right;"><code>min_pts</code></th>
+<th style="text-align: right;">Topics</th>
+<th style="text-align: right;">Silhouette</th>
+<th style="text-align: right;">Cohesion</th>
+<th style="text-align: right;">Separation</th>
+<th style="text-align: right;">Vocab overlap</th>
+<th style="text-align: right;">Size entropy</th>
+<th style="text-align: right;">Noise %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">0.755</td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">0.211</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.869</td>
+<td style="text-align: right;">17.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">0.799</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">0.266</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">20.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;"><strong>0.820</strong></td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">27.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0.755</td>
+<td style="text-align: right;">0.992</td>
+<td style="text-align: right;">0.112</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">17.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0.768</td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">0.185</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">19.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.724</td>
+<td style="text-align: right;">0.984</td>
+<td style="text-align: right;">0.179</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">20.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.303</td>
+<td style="text-align: right;">0.632</td>
+<td style="text-align: right;">−0.106</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.425</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">−0.102</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.424</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">0.743</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.426</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+</tbody>
+</table>
+<p>The last three rows are the <strong>collapsed</strong> models from the tutorial: HDBSCAN put 81% of the papers in one giant topic. Keep them in mind; they are the best test of whether a measure is useful.</p>
+<hr>
+<section id="before-the-formulas-where-are-the-measures-computed" class="level2">
+<h2 class="anchored" data-anchor-id="before-the-formulas-where-are-the-measures-computed">Before the formulas: where are the measures computed?</h2>
+<p><strong>Which space.</strong> A topic model works in three spaces: the original embeddings (384 numbers per abstract), the UMAP space that HDBSCAN clusters in (5 numbers per abstract with <code>n_components = 5</code>), and the 2-D map you look at. The sweep computes silhouette, cohesion and separation in the <strong>5-D UMAP space</strong>, because that is where the clustering happened and where different settings actually lead to different results. (In the original 384-D space the measures hardly change from one setting to the next.)</p>
+<p><strong>Only direction counts.</strong> Before measuring, every abstract’s vector is scaled to length 1. Two abstracts are then compared with the <strong>cosine similarity</strong>: the cosine of the angle between their vectors.</p>
+<p><span class="math display">\[
+\cos(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\lVert \mathbf{x} \rVert \, \lVert \mathbf{y} \rVert} = \mathbf{x} \cdot \mathbf{y} \quad \text{(for vectors of length 1)}
+\]</span></p>
+<p>A cosine of 1 means the two vectors point in exactly the same direction, 0 means they are unrelated (at right angles), −1 means opposite directions. The <strong>cosine distance</strong> is <span class="math inline">\(1 - \cos\)</span>: 0 for identical, up to 2 for opposite.</p>
+<p><strong>Outliers are left out.</strong> Abstracts in topic −1 are not part of any topic, so they are ignored by every measure except noise %.</p>
+<p><strong>Notation used below.</strong> There are <span class="math inline">\(N\)</span> abstracts, of which <span class="math inline">\(N'\)</span> are not outliers, in <span class="math inline">\(K\)</span> topics. Abstract <span class="math inline">\(i\)</span> has vector <span class="math inline">\(\mathbf{x}_i\)</span> and belongs to topic <span class="math inline">\(c(i)\)</span>. Topic <span class="math inline">\(t\)</span> has <span class="math inline">\(n_t\)</span> abstracts.</p>
+<p><strong>The topic centre.</strong> Several measures use the <em>centroid</em> of a topic: the average of its abstracts’ vectors, again scaled to length 1:</p>
+<p><span class="math display">\[
+\boldsymbol{\mu}_t = \frac{\bar{\mathbf{x}}_t}{\lVert \bar{\mathbf{x}}_t \rVert}, \qquad \bar{\mathbf{x}}_t = \frac{1}{n_t} \sum_{i:\,c(i)=t} \mathbf{x}_i
+\]</span></p>
+<div class="plain">
+<p><strong>In plain words:</strong> every abstract is an arrow. Arrows pointing the same way are about the same thing. A topic’s centre is the “average direction” of its arrows.</p>
+</div>
+<hr>
+</section>
+<section id="silhouette" class="level2">
+<h2 class="anchored" data-anchor-id="silhouette">Silhouette</h2>
+<p><strong>Question:</strong> is each abstract closer to its own topic than to the nearest other topic?</p>
+<p>For abstract <span class="math inline">\(i\)</span>:</p>
+<ul>
+<li><span class="math inline">\(a(i)\)</span> is the average cosine distance from <span class="math inline">\(i\)</span> to the <strong>other abstracts in its own topic</strong>: how far it is from its own group.</li>
+<li><span class="math inline">\(b(i)\)</span> is the average distance from <span class="math inline">\(i\)</span> to the abstracts of <strong>another topic</strong>, taken for the topic where this average is smallest: how far it is from the <em>nearest</em> other group.</li>
+</ul>
+<p><span class="math display">\[
+a(i) = \frac{1}{n_{c(i)} - 1} \sum_{\substack{j:\,c(j)=c(i) \\ j \neq i}} \bigl(1 - \cos(\mathbf{x}_i, \mathbf{x}_j)\bigr)
+\qquad
+b(i) = \min_{t \neq c(i)} \; \frac{1}{n_t} \sum_{j:\,c(j)=t} \bigl(1 - \cos(\mathbf{x}_i, \mathbf{x}_j)\bigr)
+\]</span></p>
+<p><span class="math display">\[
+s(i) = \frac{b(i) - a(i)}{\max\bigl(a(i),\, b(i)\bigr)}
+\qquad
+\text{Silhouette} = \frac{1}{N'} \sum_i s(i)
+\]</span></p>
+<p><strong>Example.</strong> An abstract with an average distance of 0.2 to its own topic and 0.6 to the nearest other topic gets <span class="math inline">\(s = (0.6 - 0.2)/0.6 = 0.67\)</span>. If the two distances were equal, <span class="math inline">\(s = 0\)</span>: the abstract could just as well be in the other topic. If it is closer to the other topic than to its own, <span class="math inline">\(s\)</span> is negative.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="dv">0</span>, <span class="fl">0.45</span>), <span class="at">y =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="dv">0</span>, <span class="fl">0.45</span>), <span class="at">topic =</span> <span class="st">"Own topic"</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">3.2</span>, <span class="fl">0.45</span>), <span class="at">y =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">0.3</span>, <span class="fl">0.45</span>), <span class="at">topic =</span> <span class="st">"Nearest other topic"</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">1.5</span>, <span class="fl">0.45</span>), <span class="at">y =</span> <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">3.4</span>, <span class="fl">0.45</span>), <span class="at">topic =</span> <span class="st">"Another topic"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>me <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fl">0.45</span>, <span class="at">y =</span> <span class="fl">0.1</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>own  <span class="ot">&lt;-</span> pts[pts<span class="sc">$</span>topic <span class="sc">==</span> <span class="st">"Own topic"</span>, ]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>near <span class="ot">&lt;-</span> pts[pts<span class="sc">$</span>topic <span class="sc">==</span> <span class="st">"Nearest other topic"</span>, ]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pts, <span class="fu">aes</span>(x, y, <span class="at">colour =</span> topic)) <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> own,  <span class="fu">aes</span>(<span class="at">x =</span> me<span class="sc">$</span>x, <span class="at">y =</span> me<span class="sc">$</span>y, <span class="at">xend =</span> x, <span class="at">yend =</span> y),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>               <span class="at">colour =</span> <span class="st">"#2166AC"</span>, <span class="at">alpha =</span> <span class="fl">0.35</span>) <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> near, <span class="fu">aes</span>(<span class="at">x =</span> me<span class="sc">$</span>x, <span class="at">y =</span> me<span class="sc">$</span>y, <span class="at">xend =</span> x, <span class="at">yend =</span> y),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>               <span class="at">colour =</span> <span class="st">"#1B7837"</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.6</span>) <span class="sc">+</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> me, <span class="fu">aes</span>(x, y), <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">size =</span> <span class="fl">4.5</span>) <span class="sc">+</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.2</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">1.25</span>, <span class="at">label =</span> <span class="st">"a: short lines"</span>, <span class="at">colour =</span> <span class="st">"#2166AC"</span>, <span class="at">size =</span> <span class="fl">4.2</span>) <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">2.4</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">1.25</span>, <span class="at">label =</span> <span class="st">"b: long lines"</span>, <span class="at">colour =</span> <span class="st">"#1B7837"</span>, <span class="at">size =</span> <span class="fl">4.2</span>) <span class="sc">+</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Own topic"</span> <span class="ot">=</span> <span class="st">"#2166AC"</span>, <span class="st">"Nearest other topic"</span> <span class="ot">=</span> <span class="st">"#1B7837"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Another topic"</span> <span class="ot">=</span> <span class="st">"#E08214"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span> <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="DAFS_Week4_sweep_metrics_explainer_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="768"></p>
+<figcaption>Silhouette for one abstract (the black dot). a = average distance to its own topic (blue), b = average distance to the nearest other topic (green). The orange topic is further away and does not count.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Range:</strong> −1 to 1. <strong>Higher is better.</strong> A commonly used rule of thumb (Kaufman &amp; Rousseeuw, 1990):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Silhouette</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.71 – 1</td>
+<td>Strong structure: topics are clearly separate groups</td>
+</tr>
+<tr class="even">
+<td>0.51 – 0.70</td>
+<td>Reasonable structure</td>
+</tr>
+<tr class="odd">
+<td>0.26 – 0.50</td>
+<td>Weak structure: topics overlap, could be artificial</td>
+</tr>
+<tr class="even">
+<td>≤ 0.25</td>
+<td>No real structure</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Details.</strong> Computing <span class="math inline">\(b(i)\)</span> needs the distance between every pair of abstracts, which is slow for large corpora. The sweep therefore uses a random sample of abstracts (<code>quality_sample = 2000</code> in the tutorial), so the value can change slightly from run to run.</p>
+<p><strong>In the example.</strong> The good models score 0.72–0.82: strong structure. The collapsed models score 0.30–0.55: the giant topic contains papers that have nothing to do with each other, so many of them are as close to another topic as to their own.</p>
+<p><strong>Watch out.</strong> UMAP is designed to pull similar points together and push groups apart, so silhouettes in UMAP space are higher than they would be in the original embedding space. Use them to <strong>compare runs</strong>, not as an absolute grade. The silhouette also likes compact, round groups; a topic that is a long chain of related papers scores low even when it makes sense.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> imagine a party where guests stand in groups. For each guest, compare how far they stand from their own group with how far they stand from the nearest other group. A silhouette near 1 means everybody clearly belongs to their group; near 0 means guests are standing in between groups; below 0 means they are standing closer to another group than to their own.</p>
+</div>
+<hr>
+</section>
+<section id="cohesion" class="level2">
+<h2 class="anchored" data-anchor-id="cohesion">Cohesion</h2>
+<p><strong>Question:</strong> how tightly are the abstracts of a topic gathered around the topic’s centre?</p>
+<p><span class="math display">\[
+\text{Cohesion} = \frac{1}{N'} \sum_{i} \cos\bigl(\mathbf{x}_i, \boldsymbol{\mu}_{c(i)}\bigr)
+\]</span></p>
+<p>The average, over all abstracts, of the similarity between an abstract and the centre of its own topic. Because it averages over abstracts (not over topics), large topics weigh more.</p>
+<p><strong>Range:</strong> −1 to 1; in practice 0 to 1. <strong>Higher is better.</strong></p>
+<p><strong>In the example.</strong> The good models all score 0.98–0.997: in UMAP space nearly every abstract points in almost the same direction as its topic centre. The collapsed models drop to 0.63–0.74. The giant topic has no clear “average direction”, because its papers point every which way.</p>
+<p><strong>Watch out.</strong> Cohesion only looks <em>within</em> topics. A model with many tiny topics scores high on cohesion almost automatically, and it does not tell you whether two topics are actually the same. Combine it with separation or the silhouette.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> how much the abstracts in a topic agree with each other. High cohesion means a topic is about one thing; low cohesion means it is a mixed bag.</p>
+</div>
+<hr>
+</section>
+<section id="separation" class="level2">
+<h2 class="anchored" data-anchor-id="separation">Separation</h2>
+<p><strong>Question:</strong> how different are the topics from each other?</p>
+<p><span class="math display">\[
+\text{Separation} = \frac{2}{K(K-1)} \sum_{s &lt; t} \cos\bigl(\boldsymbol{\mu}_s, \boldsymbol{\mu}_t\bigr)
+\]</span></p>
+<p>The average similarity between the centres of every pair of topics. With <span class="math inline">\(K\)</span> topics there are <span class="math inline">\(K(K-1)/2\)</span> pairs.</p>
+<p><strong>Range:</strong> −1 to 1. <strong>Lower is better</strong>: the topic centres point in different directions. In the heatmap this column is marked “(v raw)”: a lower raw value gets a greener colour.</p>
+<p><strong>In the example.</strong> The good models score 0.11–0.29. The collapsed models score −0.11 to 0.03: the <em>best</em> values in the sweep. That is not because they are good models. With only five topics, the few that remain are the most distinct groups in the corpus (particle physics, neutrino telescopes, surface chemistry, fungi) plus the giant topic, and those centres naturally point in very different directions.</p>
+<p><strong>Watch out.</strong> Separation depends on the number of topics. With many topics, some will be neighbours (two related health topics, say), which raises the average. Fewer, broader topics almost always look better on separation. Never choose a model on separation alone.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> how far apart the topics are. Low separation means each topic covers its own ground. But a model with only a handful of topics can look well separated simply because it has thrown everything that is not obviously different onto one pile.</p>
+</div>
+<hr>
+</section>
+<section id="vocabulary-overlap" class="level2">
+<h2 class="anchored" data-anchor-id="vocabulary-overlap">Vocabulary overlap</h2>
+<p><strong>Question:</strong> do different topics use the same top words?</p>
+<p>For every topic, take the set of its 10 highest-scoring c-TF-IDF words, <span class="math inline">\(W_t\)</span>. For two topics, the <strong>Jaccard similarity</strong> is the number of words they share divided by the number of different words in the two lists together:</p>
+<p><span class="math display">\[
+J(s, t) = \frac{|W_s \cap W_t|}{|W_s \cup W_t|}
+\qquad
+\text{Vocab overlap} = \frac{2}{K(K-1)} \sum_{s &lt; t} J(s, t)
+\]</span></p>
+<p><strong>Example.</strong> Two topics with ten words each that share two words: <span class="math inline">\(J = 2 / 18 = 0.11\)</span>. No shared words: <span class="math inline">\(J = 0\)</span>. Identical lists: <span class="math inline">\(J = 1\)</span>.</p>
+<p><strong>Range:</strong> 0 to 1. <strong>Lower is better</strong> (also marked “(v raw)”).</p>
+<p><strong>In the example.</strong> All runs score between 0.013 and 0.037: on average two topics share well under one of their ten top words. This measure is about the <strong>words</strong>, not the grouping, so it is the only one that changes when you change the representation: stopwords, <code>ngram_range</code> and so on (Step 8 of the tutorial).</p>
+<p><strong>Watch out.</strong> Words such as <em>study</em>, <em>patients</em> or <em>results</em> can appear in many topics’ top words if they are not removed as stopwords. Overlap then goes up, but the topics are no worse; only their descriptions are. A high overlap is mostly a sign to improve the representation, not to change the clustering.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> if you only read the top ten words of each topic, how often would two topics look alike? Low overlap means every topic has its own vocabulary, so readers can tell them apart.</p>
+</div>
+<hr>
+</section>
+<section id="size-entropy" class="level2">
+<h2 class="anchored" data-anchor-id="size-entropy">Size entropy</h2>
+<p><strong>Question:</strong> are the topics of similar size, or is there one giant topic?</p>
+<p>Let <span class="math inline">\(p_t = n_t / N'\)</span> be the share of (non-outlier) abstracts in topic <span class="math inline">\(t\)</span>. The <strong>Shannon entropy</strong> of these shares is divided by its maximum, <span class="math inline">\(\log K\)</span>, which is reached when all topics are the same size:</p>
+<p><span class="math display">\[
+\text{Size entropy} = \frac{-\sum_{t=1}^{K} p_t \log p_t}{\log K}
+\]</span></p>
+<p><strong>Range:</strong> 0 to 1. <strong>Higher means more equal sizes.</strong> 1: all topics are exactly equally large. Close to 0: almost everything is in one topic.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ent <span class="ot">&lt;-</span> <span class="cf">function</span>(n) { p <span class="ot">&lt;-</span> n <span class="sc">/</span> <span class="fu">sum</span>(n); <span class="sc">-</span><span class="fu">sum</span>(p <span class="sc">*</span> <span class="fu">log</span>(p)) <span class="sc">/</span> <span class="fu">log</span>(<span class="fu">length</span>(n)) }</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">"Equal"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">200</span>, <span class="dv">200</span>, <span class="dv">200</span>, <span class="dv">200</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Unequal"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">400</span>, <span class="dv">250</span>, <span class="dv">180</span>, <span class="dv">110</span>, <span class="dv">60</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>          <span class="st">"One giant topic"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">810</span>, <span class="dv">70</span>, <span class="dv">50</span>, <span class="dv">40</span>, <span class="dv">30</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(d), <span class="cf">function</span>(k)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">case =</span> <span class="fu">sprintf</span>(<span class="st">"%s</span><span class="sc">\n</span><span class="st">entropy = %.2f"</span>, k, <span class="fu">ent</span>(d[[k]])),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">topic =</span> <span class="fu">factor</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">n =</span> d[[k]])))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>case <span class="ot">&lt;-</span> <span class="fu">factor</span>(df<span class="sc">$</span>case, <span class="at">levels =</span> <span class="fu">unique</span>(df<span class="sc">$</span>case))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(topic, n)) <span class="sc">+</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"#0f3460"</span>, <span class="at">width =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>case) <span class="sc">+</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Topic"</span>, <span class="at">y =</span> <span class="st">"Abstracts"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="DAFS_Week4_sweep_metrics_explainer_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="768"></p>
+<figcaption>Three ways to divide 1,000 abstracts over five topics, with their size entropy.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>In the example.</strong> The good models score 0.87–0.92. The collapsed models score 0.42–0.43: one topic with 2,700 papers and four small ones. Of all six measures, this one shows the collapse most clearly.</p>
+<p><strong>Watch out.</strong> Real corpora are not evenly divided: some subjects are simply more popular than others, and a perfectly flat distribution would be suspicious. Do not chase the highest entropy; use it to <strong>spot a giant topic</strong>.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> is the cake cut into slices of roughly similar size, or is there one huge slice and a few crumbs? A low value means one topic has swallowed most of the corpus.</p>
+</div>
+<hr>
+</section>
+<section id="noise" class="level2">
+<h2 class="anchored" data-anchor-id="noise">Noise %</h2>
+<p><strong>Question:</strong> how many abstracts were not put in any topic?</p>
+<p><span class="math display">\[
+\text{Noise \%} = 100 \times \frac{N - N'}{N}
+\]</span></p>
+<p>The percentage of abstracts that HDBSCAN marked as outliers (topic −1).</p>
+<p><strong>Range:</strong> 0 to 100. <strong>Lower is better</strong>, up to a point (also marked “(v raw)”).</p>
+<p><strong>In the example.</strong> The good models leave 17–27% of the abstracts out. The collapsed models leave out 0%: every paper ended up in a topic, most of them in the giant one.</p>
+<p><strong>Watch out.</strong> Outliers are not failures. An abstract that combines subjects, or is the only one on its subject, <em>should</em> be an outlier. 0% noise from HDBSCAN on a varied corpus is a warning sign rather than an achievement. With a larger <code>min_pts</code>, HDBSCAN finds fewer but larger groups and then has to place many uncertain papers somewhere. If you need every abstract in a topic, use <code>reduce_outliers()</code> on a good model instead.</p>
+<div class="plain">
+<p><strong>In plain words:</strong> the share of abstracts the model could not place. Some is healthy: not every paper belongs to a group. Very little noise together with very few topics usually means the model lumped things together.</p>
+</div>
+<hr>
+</section>
+<section id="how-the-heatmap-colours-work" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-heatmap-colours-work">How the heatmap colours work</h2>
+<p><code>visualize_sweep()</code> colours each <strong>column</strong> separately:</p>
+<ol type="1">
+<li>Within a column, the worst value of all runs becomes white and the best becomes dark green (min–max scaling).</li>
+<li>For separation, vocab overlap and noise (marked “(v raw)”) the scale is flipped, so that low values are green.</li>
+<li>The <em>Topics found</em> column is green for many topics and white for few. That is a description, not a judgement.</li>
+<li>The number in each cell is the actual value.</li>
+</ol>
+<p>This has two consequences:</p>
+<ul>
+<li><strong>Green means “best of these runs”, not “good”.</strong> If all runs are poor, one of them is still dark green. Read the numbers too.</li>
+<li><strong>Small differences can look large.</strong> Cohesion in the good runs ranges from 0.984 to 0.997. Next to the collapsed runs (0.63) they are all dark green; without the collapsed runs, 0.984 would be white.</li>
+</ul>
+<p>The <strong>best run</strong> (marked “* best”) is simply the run with the highest silhouette. With <code>min_topics = 20</code>, it is the highest silhouette among runs with at least 20 topics.</p>
+<hr>
+</section>
+<section id="interpretation-guide" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-guide">Interpretation guide</h2>
+<p>No single measure tells you which model is best, but <strong>patterns</strong> across the measures do:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>What you see</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Collapse</strong></td>
+<td>Few topics, 0% noise, low size entropy, low silhouette and cohesion, yet green for separation and noise</td>
+<td>One giant topic has swallowed most of the corpus</td>
+<td>Lower <code>min_pts</code></td>
+</tr>
+<tr class="even">
+<td><strong>Fragmentation</strong></td>
+<td>Very many topics, many with a size close to <code>min_pts</code>, high noise</td>
+<td>The model splits subjects into tiny pieces; many papers are left out</td>
+<td>Raise <code>min_pts</code>, or raise <code>n_neighbors</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Healthy</strong></td>
+<td>Silhouette above 0.5, size entropy above about 0.8, noise roughly 10–30%, low overlap</td>
+<td>Distinct, reasonably balanced topics</td>
+<td>Choose among these runs by reading the topics</td>
+</tr>
+<tr class="even">
+<td><strong>Mushy topics</strong></td>
+<td>Silhouette below about 0.3, low cohesion, number of topics reasonable</td>
+<td>Topics overlap; the embedding may not separate your texts well</td>
+<td>Try another embedding model</td>
+</tr>
+<tr class="odd">
+<td><strong>Same groups, similar words</strong></td>
+<td>Good silhouette and separation, but high vocab overlap</td>
+<td>The grouping is fine; the descriptions are not</td>
+<td>Improve the representation: stopwords, MMR</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A checklist for choosing a setting:</strong></p>
+<ol type="1">
+<li><strong>Exclude</strong> runs that show collapse or fragmentation.</li>
+<li><strong>Look at how stable</strong> the rest is: do neighbouring settings give a similar number of topics and similar scores? If so, your result does not hinge on one lucky setting.</li>
+<li><strong>Decide on the level of detail</strong> your question needs: 25 broad fields or 50 specific research lines.</li>
+<li><strong>Read the topics</strong> of the two or three remaining runs. The measures only look at the <em>shape</em> of the clusters; whether a topic means something, only you can tell.</li>
+</ol>
+<div class="plain">
+<p><strong>In plain words:</strong> use the sweep like a doctor uses a blood test. Each number on its own says little and some can be misleading, but together they show you which models are clearly ill.&nbsp;Among the healthy ones, you choose by reading the topics.</p>
+</div>
+<hr>
+</section>
+<section id="using-the-measures-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="using-the-measures-yourself">Using the measures yourself</h2>
+<p>All values are in <code>sw$results</code>. For a single model, <code>topic_quality()</code> gives the same measures, plus the value per topic:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">topic_quality</span>(fit, <span class="at">space =</span> <span class="st">"reduced"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>q</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>q<span class="sc">$</span>silhouette<span class="sc">$</span>per_topic   <span class="co"># which topics are poorly separated?</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>q<span class="sc">$</span>cohesion<span class="sc">$</span>per_topic     <span class="co"># which topics are mixed bags?</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>q<span class="sc">$</span>overlap<span class="sc">$</span>jaccard_matrix <span class="co"># which pairs of topics share their words?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Note that <code>topic_quality()</code> uses the original 384-D embeddings by default (<code>space = "original"</code>); set <code>space = "reduced"</code> to get the same numbers as the sweep.</p>
+<hr>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Rousseeuw, P. J. (1987). Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em>, 20, 53–65.</li>
+<li>Kaufman, L. &amp; Rousseeuw, P. J. (1990). <em>Finding Groups in Data: An Introduction to Cluster Analysis</em>. Wiley.</li>
+<li>Jaccard, P. (1912). The distribution of the flora in the alpine zone. <em>New Phytologist</em>, 11(2), 37–50.</li>
+<li>Shannon, C. E. (1948). A mathematical theory of communication. <em>Bell System Technical Journal</em>, 27(3), 379–423.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/DAFSUU\.github\.io\/DAFS_website\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
