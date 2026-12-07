@@ -2600,5 +2600,58 @@
       "Getting set up",
       "Install the Python Teaching App"
     ]
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html",
+    "href": "DAFS_exam_type_questions_R.html",
+    "title": "DAFS exam type questions",
+    "section": "",
+    "text": "These are some examples of the types of questions you might get at the exam. This is not a full mock exam, it’s just to give you an idea of what to expect. In the real exam you will have questions specific to your language: for the R track you will only see R questions.\nThe exam has four types of questions:"
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html#question-1",
+    "href": "DAFS_exam_type_questions_R.html#question-1",
+    "title": "DAFS exam type questions",
+    "section": "Question 1",
+    "text": "Question 1\nWhat does the following R code return?\n\ndf &lt;- data.frame(\nID = 1:5,\nAge = c(25, 30, 22, 28, 35),\nScore = c(80, 90, 85, 70, 95)\n)\n\ndf &lt;- df[df$Age &gt; 25 & df$Score &gt; 85, ]\ndf &lt;- mean(df$Age)\nprint(df)\n\n\nA. 32.5\nB. 67\nC. 29\nD. Error"
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html#question-2",
+    "href": "DAFS_exam_type_questions_R.html#question-2",
+    "title": "DAFS exam type questions",
+    "section": "Question 2",
+    "text": "Question 2\nIn R, how do you remove rows from a data frame df where the value in column X is greater than 10?\n\nA. df &lt;- df[df$X &lt;= 10, ]\nB. df &lt;- subset(df, X &lt;= 10)\nC. df &lt;- df[!(df$X &gt; 10), ]\nD. All of the above"
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html#week-1-reading-scripts",
+    "href": "DAFS_exam_type_questions_R.html#week-1-reading-scripts",
+    "title": "DAFS exam type questions",
+    "section": "Week 1: Reading scripts",
+    "text": "Week 1: Reading scripts\n\nScript 1\nYou are provided with a script, your aim is to explain the script. For each line of code, comment what the line of code does and then explain what the function does and returns:\n\ncalculate_energy_savings &lt;- function(incandescent_wattage, led_wattage, hours_per_day, number_of_bulbs) {\n  daily_energy_incandescent &lt;- incandescent_wattage * hours_per_day * number_of_bulbs\n  daily_energy_led &lt;- led_wattage * hours_per_day * number_of_bulbs\n  daily_energy_savings &lt;- daily_energy_incandescent - daily_energy_led\n  annual_energy_savings &lt;- (daily_energy_savings * 365) / 1000\n  return(annual_energy_savings)\n}\n\nincandescent_wattage &lt;- 60\nled_wattage &lt;- 10\nhours_per_day &lt;- 5\nnumber_of_bulbs &lt;- 10\n\nannual_savings &lt;- calculate_energy_savings(incandescent_wattage, led_wattage, hours_per_day, number_of_bulbs)\n\nprint(paste(\"The household saves\", annual_savings, \"kilowatt-hours annually by switching to LED bulbs.\"))\n\n\n\nScript 2\nYou are provided with a script, your aim is to explain the script. For each line of code, comment what the line of code does and then explain what the function does and returns:\n\nlibrary(dplyr)\n\ndistance_km &lt;- 30\nemission_gasoline &lt;- 150\nemission_ev &lt;- 10\ncalculate_co2_reduction &lt;- function(distance, emission_gasoline, emission_ev) {\n  co2_gasoline &lt;- distance * emission_gasoline\n  co2_ev &lt;- distance * emission_ev\n  daily_reduction &lt;- co2_gasoline - co2_ev\n  annual_reduction &lt;- daily_reduction * 260\n  return(annual_reduction)\n}\nannual_co2_reduction &lt;- calculate_co2_reduction(distance_km, emission_gasoline, emission_ev)\nprint(paste(\"By switching to an electric vehicle, the household reduces their annual CO₂ emissions by\", annual_co2_reduction, \"grams.\"))\n\n\n\nScript 3\nYou are provided with a script, your aim is to explain the script. For each line of code, comment what the line of code does and then explain what the function does and returns:\n\ncalculate_recycling_savings &lt;- function(plastic_kg, paper_kg, glass_kg, cost_per_kg) {\n  total_plastic_reduced &lt;- plastic_kg * 52\n  total_paper_reduced &lt;- paper_kg * 52\n  total_glass_reduced &lt;- glass_kg * 52\n  savings_plastic &lt;- total_plastic_reduced * cost_per_kg$plastic\n  savings_paper &lt;- total_paper_reduced * cost_per_kg$paper\n  savings_glass &lt;- total_glass_reduced * cost_per_kg$glass\n  total_waste_reduced &lt;- total_plastic_reduced + total_paper_reduced + total_glass_reduced\n  total_savings &lt;- savings_plastic + savings_paper + savings_glass\n  return(list(total_waste_reduced = total_waste_reduced, total_savings = total_savings))\n}\nplastic_kg &lt;- 1.5\npaper_kg &lt;- 2.0\nglass_kg &lt;- 0.8\ncost_per_kg &lt;- list(plastic = 0.2, paper = 0.15, glass = 0.1)\nrecycling_results &lt;- calculate_recycling_savings(plastic_kg, paper_kg, glass_kg, cost_per_kg)\nprint(paste(\"The household reduces\", recycling_results$total_waste_reduced,\n            \"kg of waste annually and saves\", recycling_results$total_savings, \"in recycling costs.\"))"
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html#week-2-reading-scripts",
+    "href": "DAFS_exam_type_questions_R.html#week-2-reading-scripts",
+    "title": "DAFS exam type questions",
+    "section": "Week 2: Reading scripts",
+    "text": "Week 2: Reading scripts\n\nScript 1: CO2 emissions\nRead the following script, your aim is to understand what the script does. Explain each line of code. As additional information: Close to the if else statements we previously saw the ifelse function checks for a condition and gives a value according to the validation or not of the condition. This function is used here to fill a column with low, moderate and high.\n\n# R Script for Sustainability Practice\nsustainability_data &lt;- read.csv(\"sustainability_data.csv\")\n\n\nsustainability_data$Emissions_Category &lt;- ifelse(\n  sustainability_data$CO2_Emissions &lt; 5, \"Low\",\n  ifelse(sustainability_data$CO2_Emissions &lt;= 10, \"Moderate\", \"High\")\n)\n\nsustainability_data$Renewable_Contribution &lt;- sustainability_data$CO2_Emissions / sustainability_data$Renewable_Energy_Percent\n\nemissions_matrix &lt;- matrix(sample(1:100, 9, replace = TRUE), nrow = 3, ncol = 3)\n\nadjusted_emissions_matrix &lt;- emissions_matrix * 0.05\n\ntotal_offset &lt;- sum(adjusted_emissions_matrix)\nprint(paste(\"Total Offset Contribution:\", total_offset))\n\nhigh_emissions_high_renewable &lt;- subset(sustainability_data,\n                                        Emissions_Category == \"High\" & Renewable_Energy_Percent &gt; 40)\nprint(\"Countries with high CO₂ emissions and &gt;40% renewable energy:\")\nprint(high_emissions_high_renewable)\n\nwrite.csv(sustainability_data, \"sustainability_data_updated.csv\", row.names = FALSE)\n\naverage_renewable &lt;- mean(sustainability_data$Renewable_Energy_Percent)\nprint(paste(\"Average Renewable Energy Usage:\", average_renewable, \"%\"))\n\nsustainability_data$Sustainability_Strategy &lt;- ifelse(\n  sustainability_data$Renewable_Energy_Percent &gt; average_renewable, \"Proactive\", \"Reactive\"\n)\n\nprint(sustainability_data)\n\n\n\nScript 2: solar energy production\nRead the following script, your aim is to understand what the script does. Explain each line of code.\n\nlibrary(dplyr)\nlibrary(readr)\n\nsolar_data &lt;- read_csv(\"data/solar_production.csv\")\n\nsolar_data &lt;- select(solar_data, country, date, production_mwh)\n\nsolar_data &lt;- mutate(solar_data, year = format(as.Date(date), \"%Y\"))\n\ncountry_year &lt;- group_by(solar_data, country, year)\n\ncountry_year &lt;- summarise(country_year, avg_production = mean(production_mwh, na.rm = TRUE))\n\nrecent_data &lt;- filter(country_year, year &gt;= 2018)\n\nwrite.csv2(recent_data, \"data/avg_solar_production_recent.csv\")\n\nprint(\"Average solar production per country since 2018 has been saved.\")\n\n\n\nScript 3: wind energy production\nRead the following script, your aim is to understand what the script does. Explain each line of code.\n\nlibrary(dplyr)\nlibrary(readr)\n\nwind &lt;- read_csv(\"data/wind_generation.csv\")\ncapacity &lt;- read_csv(\"data/installed_capacity.csv\")\n\nwind &lt;- select(wind, region, date, generation_mwh)\ncapacity &lt;- select(capacity, region, capacity_mw)\n\nwind &lt;- mutate(wind, year = format(as.Date(date), \"%Y\"))\n\nwind_year &lt;- group_by(wind, region, year)\nwind_year &lt;- summarise(wind_year, total_generation = sum(generation_mwh, na.rm = TRUE))\n\nmerged &lt;- left_join(wind_year, capacity, by = \"region\")\n\nmerged &lt;- mutate(merged, utilization_rate = total_generation / (capacity_mw * 8760))\n\nmerged &lt;- arrange(merged, desc(utilization_rate))\n\nwrite.csv2(merged, \"data/wind_utilization.csv\")\n\nprint(head(merged, 5))"
+  },
+  {
+    "objectID": "DAFS_exam_type_questions_R.html#week-3-exam-type-questions",
+    "href": "DAFS_exam_type_questions_R.html#week-3-exam-type-questions",
+    "title": "DAFS exam type questions",
+    "section": "Week 3: Exam-type questions",
+    "text": "Week 3: Exam-type questions\n\nReading code 1\nYou are provided with an R script. Explain each line of code of the script.\n\nfactorials &lt;- list()\nfor (n in 1:10) {\n  fact &lt;- 1\n  counter &lt;- n\n  while (counter &gt; 1) {\n    fact &lt;- fact * counter\n    counter &lt;- counter - 1\n  }\n  factorials[[as.character(n)]] &lt;- fact\n}\nprint(factorials)\n\n\n\nReading code 2\n\ndiscounted_prices &lt;- c()\nfor (i in 1:nrow(products)) {\n  price &lt;- products$Price[i]\n  in_stock &lt;- products$InStock[i]\n  if (price &gt; 50 && in_stock) {\n    new_price &lt;- price * 0.9\n  } else if (price &lt;= 50 && in_stock) {\n    new_price &lt;- price * 0.95\n  } else {\n    new_price &lt;- price\n  }\n  discounted_prices &lt;- c(discounted_prices, new_price)\n}\nproducts$DiscountedPrice &lt;- discounted_prices\nprint(products)\n\n\n\nWrite code\nYou are in charge of a log-in system on a website in which a user has to provide the correct password. When a correct password is provides print “success!”. If the user has failed 3 times stop the system. Write a function that can perform this task."
+  },
+  {
+    "objectID": "dafs-dst.html#step-4-prepare-for-the-exam",
+    "href": "dafs-dst.html#step-4-prepare-for-the-exam",
+    "title": "Data Science Track (R)",
+    "section": "Step 4: Prepare for the exam",
+    "text": "Step 4: Prepare for the exam\nGet an idea of the types of questions you can expect at the exam.\nExam-type questions →",
+    "crumbs": [
+      "Home",
+      "Start here"
+    ]
   }
 ]

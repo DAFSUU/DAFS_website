@@ -374,6 +374,11 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 </section>
+<section id="step-4-prepare-for-the-exam" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-prepare-for-the-exam">Step 4: Prepare for the exam</h2>
+<p>Get an idea of the types of questions you can expect at the exam.</p>
+<p><a href="./DAFS_exam_type_questions_R.html" class="btn track-btn">Exam-type questions →</a></p>
+</section>
 <section id="showcase-what-youll-be-able-to-do" class="level2">
 <h2 class="anchored" data-anchor-id="showcase-what-youll-be-able-to-do">Showcase: what you’ll be able to do</h2>
 <p>These analyses show where the methods from this course can take you: real data, real research questions, and interactive results. You don’t need to understand every step yet. Come back to them as the course progresses.</p>
@@ -498,7 +503,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/DAFSUU\.github\.io\/DAFS_website\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
